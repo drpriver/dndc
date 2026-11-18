@@ -506,7 +506,7 @@ init_node(DndcContext* ctx, NodeHandle handle, const char* src_char, NodeType ty
     int col = (int)(src_char - ctx->linestart);
     node->col = col;
     assert(node->col >= 0);
-    node->filename_idx = ctx->filenames.count-1;
+    node->filename_idx = ctx->current_filename_idx;
     node->row = ctx->lineno;
     node->type = type;
 }
@@ -518,7 +518,7 @@ init_string_node(DndcContext* ctx, NodeHandle handle, StringView sv){
     Node* node = get_node(ctx, handle);
     int col = (int)(sv.text - ctx->linestart);
     node->col = col;
-    node->filename_idx = ctx->filenames.count-1;
+    node->filename_idx = ctx->current_filename_idx;
     node->row = ctx->lineno;
     node->type = NODE_STRING;
     node->header = sv;
@@ -535,9 +535,9 @@ dndc_parse(DndcContext* ctx, NodeHandle root_handle, StringView filename, const 
     ctx->nspaces = 0;
     ctx->lineno = 0;
     int dont_copy_it = 0;
-    uint32_t fn_idx; int err = ctx_add_filename(ctx, filename, dont_copy_it, &fn_idx);
+    int err = ctx_add_filename(ctx, filename, dont_copy_it, &ctx->current_filename_idx);
     if(unlikely(err)) return err;
-    ctx->filename = ctx->filenames.data[fn_idx];
+    ctx->filename = ctx->filenames.data[ctx->current_filename_idx];
     NodeType type = get_node(ctx, root_handle)->type;
     int e = parse_node(ctx, root_handle, type, -1, NODEFLAG_NONE);
     if(e) return e;

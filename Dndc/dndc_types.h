@@ -273,6 +273,7 @@ struct DndcContext {
         const char*_Null_unspecified line_end;
         int nspaces;
         int lineno;
+        uint32_t current_filename_idx;
     };
     Marray(StringView) filenames;
     // current file we are parsing. When not parsing, it is the entry point.

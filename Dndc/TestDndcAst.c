@@ -21,6 +21,7 @@
 static TestFunc TestDndcAst;
 static TestFunc TestAstExample;
 static TestFunc TestParseClasses;
+static TestFunc TestParseFilenames;
 static TestFunc TestParseAttributes;
 
 int main(int argc, char** argv){
@@ -28,6 +29,7 @@ int main(int argc, char** argv){
     RegisterTest(TestDndcAst);
     RegisterTest(TestAstExample);
     RegisterTest(TestParseClasses);
+    RegisterTest(TestParseFilenames);
     RegisterTest(TestParseAttributes);
     ArgToParse kw_args[] = {
         {
@@ -115,6 +117,30 @@ TestFunction(TestAstExample){
         }
         Allocator_free(allocator, data.text, data.length+1);
     }
+    TESTEND();
+}
+
+TestFunction(TestParseFilenames){
+    TESTBEGIN();
+    StringView filenames[] = {SV("A"), SV("B"), SV("A")};
+    DndcContext* ctx = dndc_create_ctx(0, NULL, NULL);
+    TestAssert(ctx);
+    DndcNodeHandle root = dndc_ctx_make_root(ctx, filenames[0]);
+    TestAssertNotEqual(root, DNDC_NODE_HANDLE_INVALID);
+    for(long i = 0; i < 3; i++){
+        int err = dndc_ctx_parse_string(ctx, root, filenames[i], SV("paragraph"));
+        TestAssertEquals(err, 0);
+        DndcNodeHandle para = dndc_node_get_child(ctx, root, i);
+        DndcNodeHandle text = dndc_node_get_child(ctx, para, 0);
+        DndcNodeLocation loc;
+        err = dndc_node_location(ctx, para, &loc);
+        TestAssertEquals(err, 0);
+        TestExpectEquals2(SV_equals, loc.filename, filenames[i]);
+        err = dndc_node_location(ctx, text, &loc);
+        TestAssertEquals(err, 0);
+        TestExpectEquals2(SV_equals, loc.filename, filenames[i]);
+    }
+    dndc_ctx_destroy(ctx);
     TESTEND();
 }
 
