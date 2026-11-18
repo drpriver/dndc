@@ -959,8 +959,7 @@ DndEditor::alter_indent(bool indent){
     // Idk if this is the best way to do this, but I am just going to
     // build a list then join it.
     QStringList s;
-    // use bounded loop out of paranoia
-    for(int i = 0; i < 10000; i++){
+    while(block.isValid()){
         if(indent){
             s.append(QS("  "));
             s.append(block.text());
@@ -979,6 +978,8 @@ DndEditor::alter_indent(bool indent){
             break;
         block = block.next();
     }
+    if(!block.isValid())
+        return;
     cursor.setPosition(first_block.position());
     cursor.setPosition(end_block.position() + end_block.text().size(), QTextCursor::KeepAnchor);
     auto str = s.join(QS(""));

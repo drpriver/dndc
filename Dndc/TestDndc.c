@@ -440,7 +440,7 @@ TestFunction(TestFormatTrailingColon){
 TestFunction(TestFormatList){
     TESTBEGIN();
     StringView source = SV(
-        "Hello\n"
+        "3.14 units and 1.First are prose.\n"
         "1. 1\n"
         "2. 2\n"
         "3. 3\n"
@@ -465,7 +465,7 @@ TestFunction(TestFormatList){
     if(!e){
         // A bit brittle of a test, but it shows that the outparam works.
         LongString expected = LS(
-            "Hello\n"
+            "3.14 units and 1.First are prose.\n"
             "\n"
             "1. 1\n"
             "2. 2\n"

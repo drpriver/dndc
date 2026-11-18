@@ -826,11 +826,11 @@ class DndEditor(QPlainTextEdit):
             if self.isReadOnly():
                 return
             cursor = self.textCursor()
-            block = cursor.block()
-            text = block.text()
             position = cursor.positionInBlock()
-            if (position & 1 ) != 1 and position >= 2:
-                if text[position-1] == ' ' and text[position-2] == ' ':
+            if not cursor.hasSelection() and position >= 2 and position % 2 == 0:
+                preceding = QTextCursor(cursor)
+                preceding.setPosition(cursor.position()-2, QTextCursor.MoveMode.KeepAnchor)
+                if preceding.selectedText() == '  ':
                     cursor.deletePreviousChar()
                     cursor.deletePreviousChar()
                     return
@@ -962,7 +962,7 @@ class DndEditor(QPlainTextEdit):
         end_block = doc.findBlock(end)
         block = first_block
         s = io.StringIO()
-        for i in range(10000): # paranoia, use bounded loop instead of infinite loop in case of mistake
+        while block.isValid():
             if indent:
                 s.write('  '); s.write(block.text()); s.write('\n')
             else:
@@ -973,8 +973,10 @@ class DndEditor(QPlainTextEdit):
             if block.position() == end_block.position():
                 break
             block = block.next()
+        else:
+            return
         cursor.setPosition(first_block.position())
-        cursor.setPosition(end_block.position() + len(end_block.text()), QTextCursor.MoveMode.KeepAnchor)
+        cursor.setPosition(end_block.position() + end_block.length() - 1, QTextCursor.MoveMode.KeepAnchor)
         cursor.insertText(s.getvalue().rstrip())
 
     def contextMenuEvent(self, event:QContextMenuEvent) -> None:

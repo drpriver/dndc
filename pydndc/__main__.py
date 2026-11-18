@@ -70,6 +70,8 @@ def run(
     else:
         jsstuff = None
     flags = pydndc.Flags(0)
+    if print_stats:
+        flags |= pydndc.Flags.PRINT_STATS
     if dont_read:
         flags |= pydndc.Flags.DONT_READ
     if dont_import:

@@ -1460,14 +1460,16 @@ PARSEFUNC(parse_md_node){
             case CASE_0_9:{
                 prefix_length = 1;
                 newstate = PARA;
-                for(const char* c = firstchar+1;c != ctx->end;c++){
+                for(const char* c = firstchar+1;c != ctx->line_end;c++){
                     switch(*c){
                         case CASE_0_9:
                             prefix_length++;
                             continue;
                         case '.':
-                            prefix_length++;
-                            newstate = LIST;
+                            if(c+1 == ctx->line_end || c[1] == ' '){
+                                prefix_length++;
+                                newstate = LIST;
+                            }
                             goto after;
                         default:
                             goto after;
